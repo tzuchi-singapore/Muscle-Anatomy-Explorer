@@ -65,6 +65,7 @@ taichi(t){const c=O(),s=osc(t,.9);const a=sm(.15,.95,s),b=sm(.15,.95,-s);c.px=9*
 cycle(t){const c=O(),p=t*5.4;c.py=0;c.seat=74;c.rx=20;c.sF=14;c.head=-16;const f=o=>[0,20+13*Math.sin(p+o),16+13*Math.cos(p+o),8+10*Math.sin(p+o)];c.FL=f(0);c.FR=f(Math.PI);for(const k of['L','R']){c[k].flex=62;c[k].elb=18}return c},
 warrior(t){const c=O(),b=osc(t,1.1);c.px=17;c.drop=1;c.py=-21+1.2*b;c.FL=[30,0,0,0];c.FR=[-30,0,0,0];c.L.abd=78;c.R.abd=78;c.L.elb=c.R.elb=2;c.kneeOut=1;return c},
 sit(t){const c=O();c.seat=50;c.pz=-14;c.rx=-14;c.sF=30+osc(t,1.2);c.head=6;c.FL=[2,0,26,0];c.FR=[-2,0,26,0];c.L.flex=c.R.flex=34;c.L.elb=c.R.elb=44;c.L.rot=c.R.rot=24;return c},
+raise(t){const c=O(),s=h01(t*1.15);for(const k of['L','R']){c[k].abd=6+146*s;c[k].elb=6}return c},
 heel(t){const c=O(),s=h01(t*2.2);c.FL=[0,7*s,3*s,31*s];c.FR=[0,7*s,3*s,31*s];c.heel=s;return c},
 side(t){const c=O(),s=h01(t*1.9);c.px=-3.5;c.FL=[24*s,9*s,0,0];c.drop=1;c.L.abd=6;c.R.abd=14;c.sL=1.5*s;return c},
 hinge(t){const c=O(),s=h01(t*1.6);c.drop=1;c.rx=58*s;c.pz=-15*s;c.py=-5*s;c.head=-22*s;c.sF=-3*s;c.L.flex=c.R.flex=54*s;return c},
@@ -98,7 +99,7 @@ export class Body{constructor(scene,female){this.root=new THREE.Group();scene.ad
  pose(time){const c=this.blendC(time),p=this.cur.p,J=DATA.J,R=this.R,N=DATA.joints,g=k=>p[k]||0;const tuck=c.tuck||0;
   const loc={};const add=(n,x,y,z)=>{const e=loc[n]||(loc[n]=[0,0,0]);e[0]+=x;e[1]+=y;e[2]+=z};
   const kyph=g('kyph'),lat=g('lat'),po=g('pobl'),pt=g('ptilt');const Lm=['L5','L4','L3','L2','L1'],Th=['T12','T11','T10','T9','T8','T7','T6','T5','T4','T3','T2','T1'];
-  Lm.forEach((n,i)=>add(n,-(pt+g('lord')*.35+kyph*.36)/5+c.sF*.45/5,c.sT*.15/5,-lat/5+(i<2?-po/2:0)-c.sL*.4/5));const tw=[.03,.04,.06,.08,.1,.12,.13,.13,.12,.09,.06,.04];Th.forEach((n,i)=>add(n,kyph*1.3*tw[i]+c.sF*.55*tw[i]+g('lord')*.35*(i<5?.2:0)*-.4,c.sT*.85/12,(i<6?lat*.13:lat*.035)-c.sL*.6/12));
+  Lm.forEach((n,i)=>add(n,0,-g('rot')*.07,0));Lm.forEach((n,i)=>add(n,-(pt+g('lord')*.35+kyph*.36)/5+c.sF*.45/5,c.sT*.15/5,-lat/5+(i<2?-po/2:0)-c.sL*.4/5));const tw=[.03,.04,.06,.08,.1,.12,.13,.13,.12,.09,.06,.04];Th.forEach((n,i)=>(add(n,0,g('rot')*(i<6?.5:1)/9,0),add(n,kyph*1.3*tw[i]+c.sF*.55*tw[i]+g('lord')*.35*(i<5?.2:0)*-.4,c.sT*.85/12,(i<6?lat*.13:lat*.035)-c.sL*.6/12)));
   const net=pt-(pt+g('lord')*.35+kyph*.36)+kyph*1.3+c.sF+c.rx;const fh=g('fhead')*(1-tuck*.8)-tuck*5;const head=-net*(c.free?.75:1)*.92+c.head*.25;['C7','C6','C5','C4'].forEach(n=>add(n,fh/4*1.25+head*.12,-c.sT*.1,-g('tiltn')*.12));['C3','C2','C1','HD'].forEach((n,i)=>add(n,-fh/4*1.25+head*.13,-c.sT*.1,-g('tiltn')*.13));
   const face=1;const hh=[];const pq=ry(c.ry).multiply(rz(po*face+c.rz)).multiply(rx(pt+c.rx));
   // pelvis height from legs
@@ -106,18 +107,18 @@ export class Body{constructor(scene,female){this.root=new THREE.Group();scene.ad
   let y=Math.min(P.y+(c.heel||0)*8,maxY)+c.py;if(c.seat!==undefined)y=c.seat;const fkm=c.fkm||0;if(fkm)y=lerp(y,72,fkm);
   R[0].q.copy(pq);R[0].p.set(px,y,P.z+pz);
   for(let i=1;i<N.length;i++){const n=N[i].n;if(/^(TH|SH|FT|TO)/.test(n))continue;const par=R[N[i].q],e=loc[n]||[0,0,0];v1.copy(this.rest[i]).sub(this.rest[N[i].q]).multiply(v2.set(...this.os[i])).applyQuaternion(par.q);R[i].p.copy(par.p).add(v1);const s=n.slice(-1),sg=s==='L'?1:-1;
-   if(/^CL/.test(n)){const a=c[s];const up=Math.max(0,Math.max(a.abd,Math.min(180,Math.abs(a.flex)))-45)*.2+g('sh'+s);R[i].q.copy(par.q).multiply(ry(-sg*g('round'+s)*.8)).multiply(rz(sg*up*.8))}
-   else if(/^HU/.test(n)){const a=c[s],cq=R[N[i].q].q;q1.identity().slerp(cq,c.armT?1:.22);const ro=g('round'+s);R[i].q.copy(q1).multiply(rz(sg*(a.abd+g('widen')*.2))).multiply(rx(-a.flex-ro*.25+ (g('elb'+s)*.12))).multiply(ry(-sg*(a.rot+ro*2)))}
+   if(/^CL/.test(n)){const a=c[s];const fz=g('froz'+s);const up=Math.max(0,Math.max(a.abd,Math.min(180,Math.abs(a.flex)))-45)*.2*(1+fz*.25)+g('sh'+s);R[i].q.copy(par.q).multiply(ry(-sg*g('round'+s)*.8)).multiply(rz(sg*up*.8))}
+   else if(/^HU/.test(n)){const a=c[s],cq=R[N[i].q].q;q1.identity().slerp(cq,c.armT?1:.22);const ro=g('round'+s);R[i].q.copy(q1).multiply(rz(sg*(a.abd*(1-.72*g('froz'+s))+g('widen')*.2))).multiply(rx(-a.flex*(1-.7*g('froz'+s))-ro*.25+ (g('elb'+s)*.12))).multiply(ry(-sg*(a.rot+ro*2)))}
    else if(/^FA/.test(n)){const a=c[s];R[i].q.copy(par.q).multiply(rx(-Math.max(0,a.elb+g('elb'+s)))).multiply(ry(-sg*(this.clip==='idle'?8:26)*(this.mixv)))}
    else if(/^HA/.test(n))R[i].q.copy(par.q).multiply(rx(-(c[s].wr+g('wrist'+s)))).multiply(ry(-sg*(this.clip==='idle'?6:18)));
    else if(/^FG/.test(n))R[i].q.copy(par.q).multiply(rx(-(g('curl'+s)+(c.grip||0)*62+8)));
    else R[i].q.copy(par.q).multiply(q1.setFromEuler(new THREE.Euler(e[0]*D2R,e[1]*D2R,e[2]*D2R)))}
   for(const s of['L','R']){const L=legs[s],{sg,th,sh,ft}=L;const H=R[0].p.clone().add(L.off);R[th].p.copy(H);const r1=this.rest[sh].clone().sub(this.rest[th]).normalize(),r2=this.rest[ft].clone().sub(this.rest[sh]).normalize();
-   const dv=L.A.clone().sub(H);let d=Math.min(dv.length(),(L.l1+L.l2)*.9995);const dn=dv.clone().normalize();const cosA=clamp((L.l1*L.l1+d*d-L.l2*L.l2)/(2*L.l1*d),-1,1),a=Math.acos(cosA);const val=g('valg'+s);const fw=new V(c.kneeOut?sg*1.6:-sg*(val*.02)+sg*.07*(c.py<-8?2.5:1),0,1).normalize();fw.addScaledVector(dn,-fw.dot(dn)).normalize();const d1=dn.clone().multiplyScalar(Math.cos(a)).addScaledVector(fw,Math.sin(a));const K=H.clone().addScaledVector(d1,L.l1);K.x-=sg*Math.sin(val*.55*D2R)*L.l1*.8;d1.copy(K).sub(H).normalize();
+   const dv=L.A.clone().sub(H);let d=Math.min(dv.length(),(L.l1+L.l2)*.9995);const dn=dv.clone().normalize();const cosA=clamp((L.l1*L.l1+d*d-L.l2*L.l2)/(2*L.l1*d),-1,1),a=Math.acos(cosA);const val=g('valg'+s);const fw=new V(c.kneeOut?sg*1.6:-sg*(val*.02)+sg*.07*(c.py<-8?2.5:1)+sg*g('toe'+s)*.008,0,1).normalize();fw.addScaledVector(dn,-fw.dot(dn)).normalize();const d1=dn.clone().multiplyScalar(Math.cos(a)).addScaledVector(fw,Math.sin(a));const K=H.clone().addScaledVector(d1,L.l1);K.x-=sg*Math.sin(val*.55*D2R)*L.l1*.8;d1.copy(K).sub(H).normalize();
    R[th].q.setFromUnitVectors(r1,d1);const A2=H.clone().addScaledVector(dn,d);const d2=A2.clone().sub(K).normalize();R[sh].q.setFromUnitVectors(r2,d2);
    if(fkm){const[hf,kf]=c.fk[s];const tq=pq.clone().multiply(rx(-hf)),sq=tq.clone().multiply(rx(kf));R[th].q.slerp(tq,fkm);R[sh].q.slerp(sq,fkm)}
    R[sh].p.copy(H).add(v1.copy(this.rest[sh]).sub(this.rest[th]).applyQuaternion(R[th].q));R[ft].p.copy(R[sh].p).add(v1.copy(this.rest[ft]).sub(this.rest[sh]).applyQuaternion(R[sh].q));
-   const pitch=L.F[3]+L.drop*1.5;const fq=ry(sg*(c.kneeOut?20:0)+sg*g('arch'+s)*5).multiply(rz(sg*g('arch'+s)*7)).multiply(rx(pitch));if(fkm)fq.slerp(R[sh].q.clone().multiply(rx(c.point||0)),fkm);R[ft].q.copy(fq);const to=J['TO'+s];R[to].p.copy(R[ft].p).add(v1.copy(this.rest[to]).sub(this.rest[ft]).applyQuaternion(fq));R[to].q.copy(fq).multiply(rx(pitch>2&&!fkm?-Math.min(pitch,32)*.9:0))}
+   const pitch=L.F[3]+L.drop*1.5;const fq=ry(sg*(c.kneeOut?20:0)+sg*g('arch'+s)*5+sg*g('toe'+s)).multiply(rz(sg*g('arch'+s)*7)).multiply(rx(pitch));if(fkm)fq.slerp(R[sh].q.clone().multiply(rx(c.point||0)),fkm);R[ft].q.copy(fq);const to=J['TO'+s];R[to].p.copy(R[ft].p).add(v1.copy(this.rest[to]).sub(this.rest[ft]).applyQuaternion(fq));R[to].q.copy(fq).multiply(rx(pitch>2&&!fkm?-Math.min(pitch,32)*.9:0))}
   const M=new THREE.Matrix4;for(let i=0;i<N.length;i++){const s=this.sc[i];M.compose(R[i].p,R[i].q,v1.set(...s));const e=M.elements,r=this.rest[i];const b=this.bv;const tx=e[12]-(e[0]*r.x+e[4]*r.y+e[8]*r.z),ty=e[13]-(e[1]*r.x+e[5]*r.y+e[9]*r.z),tz=e[14]-(e[2]*r.x+e[6]*r.y+e[10]*r.z);b[i*3].set(e[0],e[4],e[8],tx);b[i*3+1].set(e[1],e[5],e[9],ty);b[i*3+2].set(e[2],e[6],e[10],tz)}
   this.root.scale.setScalar(this.H)}
  xf(j,p,out){const b=this.bv;const x=p[0],y=p[1],z=p[2];return out.set(b[j*3].x*x+b[j*3].y*y+b[j*3].z*z+b[j*3].w,b[j*3+1].x*x+b[j*3+1].y*y+b[j*3+1].z*z+b[j*3+1].w,b[j*3+2].x*x+b[j*3+2].y*y+b[j*3+2].z*z+b[j*3+2].w)}

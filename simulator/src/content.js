@@ -1,4 +1,11 @@
 export const REFS={
+ucs:['Sepehri et al. 2024, meta-analysis','Exercise for forward head, rounded shoulders and upper-back rounding','https://pmc.ncbi.nlm.nih.gov/articles/PMC10832142'],
+core:['Core exercise in scoliosis, meta-analysis 2020','Small short-term benefit; low-quality evidence','https://pmc.ncbi.nlm.nih.gov/articles/PMC8076838'],
+cochr:['Cochrane review, exercise for scoliosis','In teenagers: benefit unclear','https://www.cochrane.org/CD007837'],
+kfoot:['Cömert & Gruber 2025, systematic review','Exercise for knee and foot posture','https://mdpi.com/2075-4663/13/2/52'],
+bowt:['Exercise trial in bow legs, 2022','47 middle-aged women','https://pmc.ncbi.nlm.nih.gov/articles/PMC9819428'],
+frz:['HealthHub Singapore, frozen shoulder','Stages, symptoms and exercise advice','https://www.healthhub.sg/health-conditions/frozen-shoulder'],
+frz2:['NUHS+, frozen shoulder','Recovery can take up to three years','https://nuhsplus.edu.sg/article/what-to-do-when-your-body-gives-you-the-cold-shoulder'],
 naruse:['Naruse et al. 2023, J Appl Physiol','Muscle-by-muscle ageing review (about age 25 to 75)','https://pmc.ncbi.nlm.nih.gov/articles/PMC10069966/'],
 good:['Goodpaster et al. 2006, Health ABC study','Strength falls about 3 times faster than muscle size','https://pubmed.ncbi.nlm.nih.gov/17077199/'],
 jans:['Janssen et al. 2000, J Appl Physiol','MRI of 468 men and women: sex differences in muscle','https://pubmed.ncbi.nlm.nih.gov/10904038/'],
