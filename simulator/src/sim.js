@@ -70,5 +70,5 @@ export function chainState(id,side,q,r=0,cover={rel:1,tr:1}){const c=CHAINS[id],
   const pn={};for(const k in st[7])pn[res(k,side)]=st[7][k];for(const k of new Set([...Object.keys(cur.pain),...Object.keys(pn)]))cur.pain[k]=lerp(cur.pain[k]||0,pn[k]||0,t);
   const nn={};for(const k in st[8])nn[res(k,side)]=st[8][k];for(const k of new Set([...Object.keys(cur.nv),...Object.keys(nn)]))cur.nv[k]=lerp(cur.nv[k]||0,nn[k]||0,t)}
  const rel=cover.rel,tr=cover.tr;const tk=1-sm(0,.34,r)*lerp(.35,.95,(rel*.45+tr*.55));const back=1-sm(.2,1,r)*Math.min(1-c.fix.keep,lerp(.15,1,tr*.75+rel*.25));const pk=1-sm(.02,.6,r)*lerp(.25,.92,(rel+tr)/2);
- for(const k in cur.m){const g=k.slice(0,-1),s=k.slice(-1);const on=cover.set?cover.set.has(g):true;const main=c.fix.train.includes(g);const rec=sm(.12,.95,r)*(on?.92:main?.12:.5*tr);V.m[s][g]=lerp(cur.m[k][0],1,rec);V.t[s][g]=cur.m[k][1]*tk}
+ for(const k in cur.m){const g=k.slice(0,-1),s=k.slice(-1);const on=cover.set?cover.set.has(g+s):true;const main=c.fix.train.includes(g);const rec=sm(.12,.95,r)*(on?.92:main?.12:.5*tr);V.m[s][g]=lerp(cur.m[k][0],1,rec);V.t[s][g]=cur.m[k][1]*tk}
  for(const k in cur.p)V.p[k]=cur.p[k]*back;for(const k in cur.pain)V.pain[k]=cur.pain[k]*pk;for(const k in cur.nv)V.nv[k]=cur.nv[k]*pk;return V}
