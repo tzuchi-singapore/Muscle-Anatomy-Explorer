@@ -1,0 +1,18 @@
+import {clamp} from './sim.js';
+// Left-right tug of war. Values = effect when the LEFT side is weak (W) or tight (T), as the sum of both sides.
+// lat/tiltn/rot/shift: + = towards left. pobl: + = left hip high. S keys act on that side only.
+export const W={
+uptrap:{tiltn:-4,shS:-4},lotrap:{shS:6,tiltn:2,roundS:5},rhomb:{roundS:6,rot:-2,shS:2},levscap:{tiltn:-4,shS:-3},scm:{tiltn:-5},scal:{tiltn:-4},dnf:{tiltn:-4},subocc:{tiltn:-3},neckext:{tiltn:-6},hyoid:{tiltn:-1},
+deltant:{shS:2,roundS:2},deltmid:{shS:4},deltpost:{roundS:5,rot:-2},cuff:{shS:4,roundS:4},pecmaj:{roundS:-4,rot:3},pecmin:{roundS:-3},serratus:{roundS:5,shS:2,rot:-2},lats:{shS:4,lat:-4},biceps:{shS:1.5},triceps:{elbS:8,shS:1.5},faflex:{shS:1},faext:{shS:1.5},hand:{shS:1},
+erthor:{lat:4,rot:3,shS:-3},erlum:{lat:7,pobl:-2},multif:{lat:8,rot:3},ql:{lat:-6,pobl:-7},serpost:{rot:1,lat:1},interc:{lat:3,shS:-2},diaph:{lat:1},rectab:{lat:-3},obliq:{lat:-6,rot:5},tra:{lat:2.5,pobl:-1.5},pelvic:{pobl:-2},
+iliopsoas:{lat:-4,pobl:2},glmax:{pobl:4,lat:2,shift:.8},glmed:{pobl:9,lat:5,shift:2},tfl:{pobl:3},piri:{toeS:-6,pobl:2},quadrf:{pobl:-3,kneeS:5},vasti:{pobl:-5,kneeS:9,shift:-2,lat:-3},sart:{pobl:-1.5,valgS:3},hams:{pobl:-2.5,lat:-1.5},adduct:{pobl:-4,shift:-1.2},gastroc:{pobl:-3.5,kneeS:4},soleus:{pobl:-4,kneeS:6},tibant:{pobl:3.5},tibpost:{pobl:-4,archS:.5},fibul:{pobl:-1.5,archS:-.4},foot:{pobl:-2.5,archS:.35},jaw:{tiltn:-1}};
+export const T={
+uptrap:{tiltn:7,shS:9},lotrap:{shS:-4},rhomb:{shS:3,roundS:-3},levscap:{tiltn:7,shS:6},scm:{tiltn:8},scal:{tiltn:6},dnf:{tiltn:2},subocc:{tiltn:5},neckext:{tiltn:6},hyoid:{tiltn:1},deltant:{shS:2},deltmid:{shS:3},deltpost:{roundS:-3},cuff:{shS:3},pecmaj:{roundS:7,rot:-4},pecmin:{roundS:8,rot:-3,shS:-1},serratus:{roundS:3},lats:{lat:5,shS:-6},biceps:{elbS:9},triceps:{},faflex:{wristS:6,curlS:8,shS:1.5},faext:{wristS:-4,shS:1.5},hand:{curlS:6},
+erthor:{lat:5,shS:-3},erlum:{lat:7,pobl:3},multif:{lat:4},ql:{lat:8,pobl:8},serpost:{lat:1},interc:{lat:3},diaph:{},rectab:{lat:3},obliq:{lat:6,rot:-4},tra:{},pelvic:{pobl:1},iliopsoas:{lat:5,pobl:-4,kneeS:4},glmax:{toeS:5,pobl:-2},glmed:{pobl:-4},tfl:{pobl:-4,valgS:4},piri:{toeS:9,pobl:-2},quadrf:{pobl:-2},vasti:{},sart:{},hams:{pobl:-3,kneeS:7},adduct:{pobl:5,valgS:4},gastroc:{pobl:3,kneeS:4},soleus:{pobl:2},tibant:{},tibpost:{archS:-.4},fibul:{archS:.4},foot:{},jaw:{tiltn:2}};
+const FLIP=new Set(['lat','tiltn','rot','shift','pobl']);
+export const LIM={kyph:46,fhead:32,lord:22,lat:26,shift:6,pobl:13,ptilt:18,tiltn:18,widen:8,rot:14,sh:16,round:22,knee:28,valg:16,arch:1.2,drop:22,wrist:28,curl:44,elb:32,toe:28,froz:1};
+// weak: 0 = normal size, 1 = about half size; below 0 = built up beyond the other side
+export function tug(V){const o={};const add=(k,v)=>o[k]=(o[k]||0)+v;for(const g in W){const wl=clamp((1-V.m.L[g])/.48,-.4,1.2),wr=clamp((1-V.m.R[g])/.48,-.4,1.2),dw=wl-wr,dt=V.t.L[g]-V.t.R[g];for(const[tb,d]of[[W[g],dw],[T[g],dt]]){if(Math.abs(d)<.015)continue;for(const k in tb){if(FLIP.has(k))add(k,tb[k]*d);else{/* the side that is worse carries the change */add(k.slice(0,-1)+(d>0?'L':'R'),tb[k]*Math.abs(d))}}}}return o}
+const mag=p=>{let s=0;for(const k in p)s+=Math.abs(p[k])*(/arch|froz/.test(k)?12:1);return s};
+// V0 = posture before training. Its own unevenness is already drawn, so only the difference is added.
+export function rebalance(V,V0,gain=1.3){const a=tug(V),b=V0?tug(V0):{};const r=V0?clamp(mag(V.p)/(mag(V0.p)||1)):0;V.tug={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const v=((a[k]||0)-(b[k]||0)*r)*gain;V.tug[k]=v;const L=LIM[k]??LIM[k.slice(0,-1)]??40;V.p[k]=clamp((V.p[k]||0)+v,-L,L)}return V}

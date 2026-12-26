@@ -126,8 +126,8 @@ fix:{release:['gastroc','soleus','foot'],train:['gastroc','soleus','tibpost','fo
 tibant:{name:'Shin weakness and trips',side:1,alias:['fibul'],steps:[
 ['The toe lifter weakens','The shin muscle lifts the toes clear of the ground at every step.','m',['naruse'],'Years',{tibantS:[.55,0]},{},{},{}],
 ['Toes hang low','Clearance drops to almost nothing. Mats, kerbs and slippers become hazards.','m',[],'Months 6–24',{gastrocS:[.95,.8]},{dropS:14},{shinS:.4},{}],
-['Hip hitching to clear the foot','The hip flexor and waist lift the whole leg instead, and become tight.','l',[],'Months 6–24',{iliopsoasS:[1,.85],qlS:[1,.8]},{dropS:16,pobl:-6,lat:4},{hipgroinS:.5,lowbackS:.4},{}],
-['A trip becomes a fall','Weak ankles also react slowly. A sudden or one-sided foot drop needs a doctor, because a nerve may be involved.','m',['hpb'],'Any time',{fibulS:[.65,0],glmedS:[.75,0]},{dropS:18,pobl:-7},{ankleS:.7,hipS:.4},{sciaticS:.35}]],
+['Hip hitching to clear the foot','The hip flexor and waist lift the whole leg instead, and become tight.','l',[],'Months 6–24',{iliopsoasS:[1,.85],qlS:[1,.8]},{dropS:16,pobl:6,lat:3},{hipgroinS:.5,lowbackS:.4},{}],
+['A trip becomes a fall','Weak ankles also react slowly. A sudden or one-sided foot drop needs a doctor, because a nerve may be involved.','m',['hpb'],'Any time',{fibulS:[.65,0],glmedS:[.75,0]},{dropS:18,pobl:7},{ankleS:.7,hipS:.4},{sciaticS:.35}]],
 fix:{release:['gastroc','iliopsoas','ql'],train:['tibant','fibul','glmed'],keep:.08,ex:['Toe raises, seated','Toe raises, standing','Heel walking by a rail','Ankle band work','Obstacle stepping']}},
 
 tibpost:{name:'Fallen arch',side:1,alias:['foot'],steps:[

@@ -1,4 +1,4 @@
-import {blank,clamp,lerp,sm,S2} from './sim.js';
+import {blank,clamp,lerp,sm,S2} from './sim.js';import {W,T,LIM} from './balance.js';
 // One muscle at a time: [kind, posture, muscles that tense up to compensate, strain sites, nerve, what you see]
 // kind w = shrinks, t = overworks and bulges, b = shrinks and stays tight. S = same side, O = other side.
 export const LAB={
@@ -28,12 +28,12 @@ hand:['w',{curlS:34},'faflexS','fingersS','','The fingers claw and fine tasks su
 erthor:['w',{kyph:26,fhead:12,lat:4},'pecminS suboccS uptrapS','upperbackS neckS','','The upper back rounds and the head follows forward.'],
 erlum:['w',{lat:12,kyph:7,lord:-9,shift:2},'qlS hamsS','lowbackS','','The trunk sags to that side and the lower back flattens.'],
 multif:['w',{lat:17,shift:2.6},'erlumS qlS','lowbackS foramenS','sciaticS','The joints lose fine control, the larger back muscles clench, and the spine leans. The nerve root may be irritated.'],
-ql:['w',{pobl:-7,lat:6},'erlumS qlO','lowbackS','','The waist cannot hold the pelvis level, so it dips on that side.'],
+ql:['w',{pobl:-7,lat:-6},'erlumS qlO','lowbackS','','The waist cannot hold the pelvis level, so it dips on that side.'],
 serpost:['w',{},'','','','No clear posture change. It only assists breathing.'],
 interc:['w',{kyph:6},'scalS','','','The ribs open less and breaths become shallow.'],
 diaph:['w',{kyph:5},'scalB uptrapB','','','The neck muscles start helping with every breath and tighten.'],
 rectab:['w',{ptilt:10,lord:14},'erlumS iliopsoasS','lowbackS','','The pelvis tips forward, the belly drops and the lower back arches.'],
-obliq:['w',{lat:6,ptilt:5,lord:6},'qlO erlumS','lowbackS','','The waist loses its side support and turning is weak.'],
+obliq:['w',{lat:-6,ptilt:5,lord:6},'qlO erlumS','lowbackS','','The waist loses its side support and turning is weak.'],
 tra:['w',{ptilt:8,lord:11},'erlumB','lowbackS','','The natural corset loosens, so the back muscles brace instead.'],
 pelvic:['w',{ptilt:3},'adductB','bladder','','Posture barely changes. Leaks are the usual sign.'],
 iliopsoas:['b',{ptilt:13,lord:17,kneeS:8,kyph:6},'erlumS quadrfS','lowbackS hipgroinS','','It shrinks yet stays short, tipping the pelvis forward and arching the back.'],
@@ -48,18 +48,20 @@ hams:['w',{ptilt:8,lord:9,kneeS:4},'erlumS gastrocS','lowbackS','','The pelvis t
 adduct:['w',{widen:6},'tflS','hipgroinS','','The feet drift apart for balance and side-steps are unsteady.'],
 gastroc:['w',{kneeS:8,archS:.4},'soleusS hamsS','calfS','','Push-off fades, so steps shorten.'],
 soleus:['w',{kneeS:14},'gastrocS','calfS','','The shin tips forward and the knee stays bent when standing.'],
-tibant:['w',{dropS:18,pobl:-5},'gastrocS iliopsoasS','shinS','','The toes hang low. Turn on Walk to see the foot drop and the hip hitch.'],
+tibant:['w',{dropS:18,pobl:5},'gastrocS iliopsoasS','shinS','','The toes hang low. Turn on Walk to see the foot drop and the hip hitch.'],
 tibpost:['w',{archS:1,valgS:8},'fibulS','archS kneeinS','','The arch flattens and the leg rolls inwards.'],
 fibul:['w',{archS:-.9},'tibantS','ankleS','','The ankle rolls outwards more easily.'],
 foot:['w',{archS:.8},'gastrocS','heelS archS','','The arch loses its small helpers and balance suffers.'],
 jaw:['t',{},'','templeS','','No posture change. The temple aches and the jaw feels tight.']};
 export const REGION=[['Neck',['uptrap','levscap','scm','scal','dnf','subocc','neckext','hyoid','jaw']],['Shoulder and chest',['deltant','deltmid','deltpost','cuff','pecmaj','pecmin','serratus','lotrap','rhomb']],['Arm and hand',['biceps','triceps','faflex','faext','hand']],['Back and core',['erthor','erlum','multif','ql','lats','rectab','obliq','tra','pelvic','diaph','interc','serpost']],['Hip',['iliopsoas','glmax','glmed','tfl','piri']],['Thigh',['quadrf','vasti','hams','adduct','sart']],['Lower leg and foot',['gastroc','soleus','tibant','tibpost','fibul','foot']]];
-const LIM={kyph:46,fhead:32,lord:22,lat:26,shift:6,pobl:13,ptilt:18,tiltn:14,widen:8,sh:14,round:20,knee:28,valg:15,arch:1.1,drop:20,wrist:28,curl:44,elb:32};
+// every muscle also gets its left-right pull, so training or losing one side always shows
+for(const g in LAB){const q=LAB[g][0]==='t'?T[g]:W[g];for(const k in q||{})if(!(k in LAB[g][1]))LAB[g][1][k]=q[k]}
+const COR=/^(lat|tiltn|rot|shift|pobl)$/;
 // a = {'multifL':{d:damage 0..1, r:training 0..1}}
-export function labState(a){const V=blank();const inv=new Set;for(const k in a){const g=k.slice(0,-1),s=k.slice(-1),o=s==='L'?'R':'L',{d,r=0}=a[k];const[kind,pose,ten,pain,nv]=LAB[g];if(d<=.001)continue;inv.add(k);
+export function labState(a){const V=blank();const inv=new Set;for(const k in a){const g=k.slice(0,-1),s=k.slice(-1),o=s==='L'?'R':'L',{d,r=0}=a[k];const[kind,pose,ten,pain,nv]=LAB[g];if(d<0){/* built up more than the other side */inv.add(k);const x=-d;V.m[s][g]=Math.max(V.m[s][g],1+.3*x);const q=LAB[g][0]==='t'?W[g]:W[g];for(const p in q){if(COR.test(p))V.p[p]=(V.p[p]||0)-(s==='R'?-1:1)*q[p]*x*1.3;else{const key=p.slice(0,-1)+o;V.p[key]=(V.p[key]||0)+q[p]*x*.7}}continue}if(d<=.001)continue;inv.add(k);
  const tight=d*(1-sm(0,.45,r)),small=d*(1-sm(.08,.95,r)),bend=sm(.05,1,d)*(1-sm(.12,1,r)),ache=sm(.3,1,d)*(1-sm(.02,.7,r));
  V.m[s][g]=Math.min(V.m[s][g],1-(kind==='t'?.06:.55)*small);if(kind!=='w')V.t[s][g]=Math.max(V.t[s][g],tight);
  for(const x of ten.split(' ').filter(Boolean)){const h=x.slice(0,-1),e=x.slice(-1);for(const q of e==='B'?S2:[e==='S'?s:o]){V.t[q][h]=Math.max(V.t[q][h],sm(.15,.9,d)*(1-sm(0,.55,r))*.92);inv.add(h+q)}}
- for(const p in pose){let key=p,v=pose[p];if(/[SO]$/.test(p)&&!/^(lat)$/.test(p))key=p.slice(0,-1)+(p.endsWith('S')?s:o);else if(/^(lat|shift|tiltn|pobl)$/.test(p)&&s==='R')v=-v;V.p[key]=(V.p[key]||0)+v*bend}
+ for(const p in pose){let key=p,v=pose[p];if(/[SO]$/.test(p)&&!/^(lat)$/.test(p))key=p.slice(0,-1)+(p.endsWith('S')?s:o);else if(COR.test(p)&&s==='R')v=-v;V.p[key]=(V.p[key]||0)+v*bend}
  const w=x=>x==='bladder'?x:x.slice(0,-1)+s;for(const x of pain.split(' ').filter(Boolean))V.pain[w(x)]=Math.max(V.pain[w(x)]||0,ache*.85);if(nv)V.nv[nv.slice(0,-1)+s]=Math.max(V.nv[nv.slice(0,-1)+s]||0,ache)}
  for(const k in V.p){const L=LIM[k]??LIM[k.slice(0,-1)]??99;V.p[k]=clamp(V.p[k],-L,L)}V.inv=inv;return V}
